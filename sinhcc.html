@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Sinh Học 12: Ôn thi HKII | Modern UI</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-body: #0b1120;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --bg-hover: rgba(51, 65, 85, 0.6);
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.4);
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.15);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-light: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg-body);
+            background-image: radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                              radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px; margin: 0 auto;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-light);
+            border-radius: 24px; padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-size: 32px; background: linear-gradient(135deg, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 15px; }
+        .header p { color: var(--text-muted); font-size: 16px; }
+
+        .part-container { margin-bottom: 50px; }
+        .part-title { font-size: 22px; color: #fff; margin-bottom: 25px; padding-bottom: 10px; border-bottom: 2px solid var(--border-light); display: flex; align-items: center; gap: 12px; }
+        .part-badge { background: var(--primary); color: #fff; padding: 4px 12px; border-radius: 8px; font-size: 16px; font-weight: bold; box-shadow: 0 0 15px var(--primary-glow); }
+
+        .question { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: 25px; margin-bottom: 20px; transition: all 0.3s ease; }
+        .question:hover { border-color: rgba(59, 130, 246, 0.5); transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); }
+        .q-text { font-size: 16px; font-weight: 500; margin-bottom: 15px; display: flex; gap: 10px; }
+        .q-num { color: #60a5fa; font-weight: 700; flex-shrink: 0; }
+
+        /* Multiple Choice */
+        .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+        .option { padding: 12px 16px; background: rgba(0,0,0,0.2); border: 2px solid var(--border-light); border-radius: 12px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; font-size: 15px; }
+        .option:hover:not(.locked) { border-color: var(--primary); background: var(--bg-hover); }
+        .option.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); font-weight: 600; }
+        .option.incorrect { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+        
+        /* True/False */
+        .tf-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(0,0,0,0.2); border: 1px solid var(--border-light); border-radius: 12px; margin-bottom: 10px; gap: 20px;}
+        .tf-text { flex: 1; font-size: 15px; }
+        .tf-actions { display: flex; gap: 10px; flex-shrink: 0; }
+        .tf-btn { padding: 6px 16px; border-radius: 8px; border: 2px solid var(--border-light); background: transparent; color: var(--text-main); cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .tf-btn:hover:not(.locked) { border-color: var(--primary); background: rgba(59, 130, 246, 0.1); }
+        .tf-btn.correct { background: var(--success); border-color: var(--success); color: #fff; }
+        .tf-btn.incorrect { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+        /* Short Answer */
+        .sa-row { display: flex; gap: 15px; margin-top: 10px; align-items: center; }
+        .sa-input { flex: 1; padding: 10px 15px; border-radius: 8px; border: 1px solid var(--border-light); background: rgba(0,0,0,0.3); color: #fff; font-size: 15px; outline: none; transition: 0.3s; }
+        .sa-input:focus { border-color: var(--primary); }
+        .sa-btn { padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: #fff; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .sa-btn:hover { background: #2563eb; }
+        .sa-feedback { font-weight: bold; margin-left: 10px; }
+        .sa-feedback.correct { color: var(--success); }
+        .sa-feedback.incorrect { color: var(--danger); }
+
+        .locked { pointer-events: none; opacity: 0.9; }
+        .img-placeholder { display: block; margin: 10px 0; color: #fbbf24; font-style: italic; font-size: 0.9em; }
+
+        @media (max-width: 768px) {
+            .container { padding: 20px; border-radius: 0; border: none; }
+            .tf-row { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .tf-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+            .tf-btn { text-align: center; }
+            .sa-row { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🧬 ĐỀ LUYỆN TẬP: SINH HỌC 12 HKII</h1>
+        <p>Hệ thống chấm điểm tự động. Chạm vào đáp án hoặc nhập câu trả lời để kiểm tra.</p>
+    </div>
+    
+    <div id="quiz-app"></div>
+</div>
+
+<script>
+// --- DỮ LIỆU CÂU HỎI TÍCH HỢP SẴN TỪ ĐỀ CƯƠNG SINH HỌC 12 ---
+const quizData = [
+    {
+        title: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        type: "mcq",
+        questions: [
+            { q: "Bằng chứng nào sau đây được xem là bằng chứng tiến hóa trực tiếp?", opts: ["A. Cơ quan tương tự.", "B. Cơ quan thoái hóa.", "C. Hóa thạch xương khủng long.", "D. Cơ quan tương đồng."], ans: 2 },
+            { q: "Những loài rắn không có chân nhưng trong cơ thể vẫn còn mẩu xương nhỏ không còn chức năng được gọi là?", opts: ["A. Cơ quan thoái hóa.", "B. Bằng chứng hóa thạch.", "C. Bằng chứng tiêu biến.", "D. Bằng chứng tế bào học."], ans: 0 },
+            { q: "Sự biến mất chân của các loài rắn không có chân chịu tác động chính của nhân tố nào?", opts: ["A. Đột biến.", "B. Dòng gene.", "C. Chọn lọc tự nhiên.", "D. Phiêu bạt di truyền."], ans: 2 },
+            { q: "Theo Darwin, nhân tố chính quy định chiều hướng tiến hóa và tốc độ biến đổi của các giống vật nuôi, cây trồng là", opts: ["A. chọn lọc nhân tạo.", "B. chọn lọc tự nhiên.", "C. biến dị cá thể.", "D. biến dị xác định."], ans: 0 },
+            { q: "Hình 2 mô tả quá trình săn mồi của một con diều hâu trong 3 tháng ở một quần thể chuột. Sự thay đổi trong quần thể chuột có thể được giải thích hợp lý bằng <span class='img-placeholder'>[Có hình ảnh sơ đồ diều hâu và chuột trong đề]</span>", opts: ["A. phiêu bạt di truyền.", "B. đột biến gene.", "C. chọn lọc tự nhiên.", "D. giao phối không ngẫu nhiên."], ans: 2 },
+            { q: "Những loài có quan hệ họ hàng càng gần thì trình tự các nucleotide của cùng một gene có xu hướng càng giống nhau. Đây là bằng chứng", opts: ["A. sinh học phân tử.", "B. tế bào học.", "C. giải phẫu so sánh.", "D. hóa thạch."], ans: 0 },
+            { q: "Khi nói về hiện tượng dòng gene, phát biểu nào sau đây đúng?", opts: ["A. Không mang đến các loại allele có sẵn trong quần thể.", "B. Có thể mang đến những allele mới làm phong phú vốn gene.", "C. Chỉ xảy ra giữa các quần thể cách li hoàn toàn với nhau.", "D. Đưa thêm gene vào quần thể, không đưa gene ra khỏi quần thể."], ans: 3 },
+            { q: "Khi nói về quá trình hình thành loài mới, phát biểu nào sau đây đúng?", opts: ["A. Lai xa kết hợp đa bội hóa có thể tạo ra loài mới mang mọi đặc điểm giống hệt mẹ.", "B. Hình thành loài mới có thể không có sự tham gia của các yếu tố ngẫu nhiên.", "C. Thể đột biến tam bội (3n) được coi là loài mới.", "D. Quá trình hình thành loài mới chỉ có thể xảy ra ở cùng khu vực địa lí."], ans: 1 },
+            { q: "Protein mTOR được bảo tồn cao... Dựa vào bảng số liệu trên, nhận định nào sau đây đúng nhất? <span class='img-placeholder'>[Có Bảng số liệu amino acid trong đề]</span>", opts: ["A. Chó có quan hệ họ hàng gần với chim cánh cụt hơn là với con người.", "B. Khỉ đầu chó có quan hệ họ hàng gần với chó hơn là với con người.", "C. Chim cánh cụt có quan hệ họ hàng gần với loài chó hơn là với cá ngựa vằn.", "D. Con người có quan hệ họ hàng gần với cá ngựa vằn hơn là với chim cánh cụt."], ans: 2 },
+            { q: "Trong lịch sử phát sinh và phát triển của sự sống trên Trái Đất, giai đoạn tiến hóa hóa học hình thành nên", opts: ["A. các loài động vật.", "B. các đại phân tử sinh học.", "C. các loài thực vật.", "D. tế bào nguyên thủy."], ans: 3 },
+            { q: "Theo sơ đồ cây phát sinh sự sống ở hình sau, nhóm vi khuẩn có tổ tiên chung gần nhất với nhóm sinh vật nào sau đây? <span class='img-placeholder'>[Có hình ảnh Cây phát sinh sự sống]</span>", opts: ["A. Thực vật.", "B. Nấm.", "C. Động vật.", "D. Vi sinh vật cổ."], ans: 3 },
+            { q: "Nhân tố nào sau đây cung cấp nguồn nguyên liệu sơ cấp cho quá trình tiến hóa?", opts: ["A. Đột biến", "B. Dòng gene", "C. Giao phối", "D. Phiêu bạt di truyền"], ans: 0 },
+            { q: "Phát biểu nào sau đây đúng?", opts: ["A. Tay người và chi trước của báo là cơ quan tương đồng, cánh dơi và vây ngực cá voi là cơ quan tương tự.", "B. Tay người và chi trước của báo là cơ quan tương tự...", "C. Tay người, cánh dơi và chi trước của báo là cơ quan tương đồng, vây cá voi là cơ quan thoái hóa.", "D. Tay người, cánh dơi, chi trước của báo và vây ngực của cá voi là cơ quan tương đồng."], ans: 3 },
+            { q: "Nhân tố tiến hóa nào sau đây có khả năng làm phong phú thêm vốn gene của quần thể?", opts: ["A. Chọn lọc tự nhiên.", "B. Phiêu bạt di truyền.", "C. Giao phối không ngẫu nhiên.", "D. Dòng gene."], ans: 3 },
+            { q: "Trong lịch sử phát triển của sinh giới qua các đại địa chất, bộ linh trưởng xuất hiện ở đại nào sau đây?", opts: ["A. Đại Nguyên sinh.", "B. Đại Cổ sinh.", "C. Đại Trung sinh.", "D. Đại Tân sinh."], ans: 3 },
+            { q: "Các tế bào của tất cả các loài sinh vật hiện nay đều sử dụng chung một loại mã di truyền... Đây là bằng chứng tiến hóa về", opts: ["A. Sinh học phân tử.", "B. Hóa thạch.", "C. Giải phẫu so sánh.", "D. Tế bào học."], ans: 0 },
+            { q: "Ví dụ nào sau đây không phải là cơ quan thoái hoá?", opts: ["A. Xương chi trước ở mèo.", "B. Ruột thừa ở người.", "C. Ruột tịt ở thú ăn thịt.", "D. Xương cụt ở người."], ans: 0 },
+            { q: "Khi nói về sự phát triển của sự sống, loài người xuất hiện ở kỉ nào sau đây?", opts: ["A. Đệ Tam.", "B. Phấn trắng.", "C. Tam điệp.", "D. Đệ tứ."], ans: 3 },
+            { q: "Quá trình hình thành loài lúa mì (T. aestivum)... Phát biểu sau đây sai khi nói về quá trình trên?", opts: ["A. Loài lúa mì (T. aestivum) có khả năng sinh sản hữu tính bình thường.", "B. Loài lúa mì hoang dại (A. squarrosa) là thể song nhị bội.", "C. Đây là quá trình hình thành loài mới bằng con đường lai xa và đa bội hoá.", "D. Cơ thể lai I và II không có khả năng sinh sản."], ans: 3 },
+            { q: "Bệnh Bạch tạng ảnh hưởng tới 1/200 ở người Hopi Ấn Độ do chỉ kết hôn cùng đạo. Nhân tố tạo nên tỷ lệ này là:", opts: ["A. Giao phối không ngẫu nhiên.", "B. Dòng gene.", "C. Phiêu bạt di truyền.", "D. Chọn lọc tự nhiên."], ans: 0 },
+            { q: "Hình ảnh sau mô tả tác động của nhân tố tiến hóa nào? <span class='img-placeholder'>[Có hình ảnh mô tả cá thể phát tán]</span>", opts: ["A. Phiêu bạt di truyền.", "B. Chọn lọc tự nhiên.", "C. Dòng gene.", "D. Đột biến."], ans: 2 },
+            { q: "Ba loài ếch cùng sống trong một cái ao nhưng không giao phối với nhau vì tiếng kêu khác nhau. Đây là ví dụ về loại cách li nào?", opts: ["A. Cách li trước hợp tử, cách li tập tính.", "B. Cách li sau hợp tử, cách li tập tính.", "C. Cách li sau hợp tử, cách li sinh thái.", "D. Cách li trước hợp tử, cách li cơ học."], ans: 0 },
+            { q: "Theo thuyết tiến hóa tổng hợp hiện đại, sự hình thành tế bào đầu tiên xảy ra ở giai đoạn:", opts: ["A. tiền sinh học.", "B. sinh học.", "C. văn hóa.", "D. hóa học."], ans: 0 },
+            { q: "Bão tình cờ đưa chim đến hai hòn đảo. Sau một thời gian hình thành loài mới dù điều kiện môi trường không đổi. Nguyên nhân đầu tiên là:", opts: ["A. Đột biến.", "B. Yếu tố ngẫu nhiên.", "C. Di nhập gene.", "D. Chọn lọc tự nhiên."], ans: 1 },
+            { q: "Loài bông châu Âu lai với loài bông hoang dại ở Mỹ tạo ra loài Gossypium hirsutum hữu thụ. Nhận định nào đúng?", opts: ["A. Số NST trong tế bào soma là 26.", "B. Tế bào soma của cây lai chứa các cặp NST tương đồng.", "C. Không có sự cách li sinh sản sau hợp tử.", "D. Loài Gossypium hirsutum có thể được hình thành bằng con đường lai xa và đa bội hóa."], ans: 3 },
+            { q: "Loài Canis latrans (Chó sói mỹ) và Canis lupus (Chó sói xám) được hình thành từ bộ Carnivora là ví dụ của quá trình", opts: ["A. tiến hóa tiền sinh học.", "B. tiến hóa hóa học.", "C. tiến hóa nhỏ.", "D. tiến hóa lớn."], ans: 2 },
+            { q: "Khi nói về cách li sau hợp tử, phát biểu nào sau đây đúng?", opts: ["A. Có sự thụ tinh tạo thành hợp tử nhưng hợp tử không phát triển thành con lai.", "B. Cấu tạo cơ quan sinh sản khác nhau nên không giao phối.", "C. Nơi sinh sống khác nhau nên không giao phối.", "D. Tập tính giao phối riêng nên không giao phối."], ans: 0 },
+            { q: "Nghiên cứu sự thay đổi thành phần kiểu gene (AA tăng, Aa giảm, aa tăng). Nhân tố gây nên sự thay đổi là:", opts: ["A. đột biến.", "B. giao phối ngẫu nhiên.", "C. các yếu tố ngẫu nhiên.", "D. giao phối không ngẫu nhiên."], ans: 3 },
+            { q: "Cây phát sinh chủng loại nào mô tả hợp lý nhất về mối quan hệ họ hàng giữa Nấm, Người, Hoa tulip? <span class='img-placeholder'>[Có hình ảnh Cây phát sinh chủng loại]</span>", opts: ["A. (Nấm và Người chung nhánh gần nhất).", "B. (Hoa tulip và Người chung nhánh).", "C. (Nấm và Hoa tulip chung nhánh).", "D. (Cách chia khác)."], ans: 0 },
+            { q: "Quá trình hình thành quần thể mới từ quần thể ban đầu theo sơ đồ 1 KHÔNG chịu ảnh hưởng bởi nhân tố nào? <span class='img-placeholder'>[Có sơ đồ 1: Aa, AA biến mất, chỉ còn aa]</span>", opts: ["A. Chọn lọc tự nhiên.", "B. Hiệu ứng cổ chai.", "C. Hiệu ứng sáng lập.", "D. Đột biến."], ans: 3 },
+            { q: "Hình 2 minh họa quá trình phân hoá loài do dãy núi. Nhận định nào đúng? <span class='img-placeholder'>[Có sơ đồ hình thành loài bằng cách li địa lí]</span>", opts: ["A. Loài (1) và (2) thuộc cùng một chi...", "B. Loài (4) được hình thành từ loài (3) khác khu vực địa lí.", "C. Loài (2) và (3) được hình thành từ loài (1) đều theo cơ chế hình thành loài khác khu vực địa lí.", "D. Loài (2) và loài (3) có quan hệ họ hàng gần hơn..."], ans: 2 },
+            { q: "Cây Trinh nữ móc (Mimosa diplotricha) sống ở môi trường", opts: ["A. sinh vật.", "B. nước ngọt.", "C. nước mặn", "D. cạn."], ans: 3 },
+            { q: "Nhân tố sinh thái nào sau đây thuộc nhóm nhân tố hữu sinh?", opts: ["A. Độ ẩm.", "B. Thực vật.", "C. Nhiệt độ.", "D. Ánh sáng."], ans: 1 },
+            { q: "Tác động của tia UV đến tỷ lệ trứng nở thành ấu trùng ở ba loài ếch. Nhận định nào sau đây sai? <span class='img-placeholder'>[Có Biểu đồ Hình 2]</span>", opts: ["A. Bức xạ UV làm giảm tỷ lệ trứng nở ở cả ba loài.", "B. Trứng của loài 1 ít nhạy cảm nhất với bức xạ UV.", "C. Trứng của loài 2, loài 3 nhạy cảm giống nhau với bức xạ UV.", "D. Bức xạ UV làm giảm tỷ lệ trứng nở ở loài 2 nhiều nhất."], ans: 2 },
+            { q: "Các nhân tố sinh thái nào sau đây được gọi là nhân tố sinh thái không phụ thuộc mật độ?", opts: ["A. Các mối quan hệ cùng loài và khác loài.", "B. Nhiệt độ, ánh sáng, độ ẩm, nồng độ CO2 của môi trường.", "C. Quan hệ ức chế cảm nhiễm, kí sinh.", "D. Chế độ dinh dưỡng, vật ăn thịt - con mồi."], ans: 1 },
+            { q: "Quần thể sinh vật không có đặc trưng nào sau đây?", opts: ["A. Mật độ cá thể.", "B. Tỉ lệ giới tính.", "C. Cấu trúc tuổi.", "D. Độ đa dạng."], ans: 3 },
+            { q: "Ếch, nhái có nhiều vào mùa mưa. Đây là ví dụ về biến động số lượng", opts: ["A. theo chu kì mùa.", "B. không theo chu kì.", "C. theo chu kì nhiều năm.", "D. theo chu kì tuần trăng."], ans: 0 },
+            { q: "Ví dụ nào sau đây minh họa mối quan hệ cạnh tranh giữa các cá thể trong quần thể sinh vật?", opts: ["A. Trong mùa sinh sản, các con đực tranh giành con cái.", "B. Bồ nông xếp thành hàng để bắt cá.", "C. Hiện tượng liền rễ của hai cây thông.", "D. Cây lúa và cỏ dại trong cùng ruộng lúa."], ans: 0 },
+            { q: "Khi nghiên cứu đặc trưng của quần thể cá qua tháp tuổi. Nhận định nào sai? <span class='img-placeholder'>[Có hình Tháp tuổi]</span>", opts: ["A. Tỉ lệ giới tính của quần thể này là 1 : 1.", "B. Tháp tuổi thuộc dạng tháp phát triển.", "C. Có 14% số cá thể không ảnh hưởng đến sự tăng trưởng.", "D. Quần thể này có kiểu phân bố ngẫu nhiên."], ans: 3 },
+            { q: "Sự phân bố cá thể của 3 quần thể sinh vật trong một khu vực. Nhận xét đúng là: <span class='img-placeholder'>[Có hình ảnh phân bố X, Y, Z]</span>", opts: ["A. Mối quan hệ phổ biến trong quần thể Z là cạnh tranh.", "B. Kích thước của quần thể Z là nhỏ nhất.", "C. Điều kiện sống của môi trường đối với quần thể X phân bố đồng đều.", "D. Quần thể Y có mật độ cá thể cao nhất."], ans: 2 },
+            { q: "Số lượng Voọc tại đảo Cát Bà là 82 cá thể, sống rải rác trên các đảo đá vôi. Dữ liệu trên cho ta biết đặc trưng nào?", opts: ["A. Tỉ lệ giới tính.", "B. Kích thước quần thể.", "C. Kiểu phân bố.", "D. Mật độ cá thể."], ans: 1 },
+            { q: "Ví dụ nào sau đây minh họa cho một quần thể sinh vật?", opts: ["A. Tập hợp Voọc mũi hếch ở rừng Khau Ca (Hà Giang).", "B. Tập hợp các cây ở các rừng ngập mặn.", "C. Tập hợp bướm ở Khu bảo tồn thiên nhiên Phủ Hoạt.", "D. Tập hợp chim ở Vườn quốc gia Tràm Chim."], ans: 0 },
+            { q: "Khảo sát diện tích và kích thước 4 quần thể. Hiện tượng phiêu bạt di truyền có nguy cơ gây ảnh hưởng mạnh nhất đến quần thể nào? <span class='img-placeholder'>[Có Bảng kích thước/diện tích]</span>", opts: ["A. Quần thể IV.", "B. Quần thể III.", "C. Quần thể II.", "D. Quần thể I."], ans: 2 },
+            { q: "Yếu tố nào sau đây không phải là nguyên nhân của cạnh tranh trong loài?", opts: ["A. Nguồn thức ăn bị hạn chế.", "B. Thiếu bạn tình giao phối.", "C. Môi trường sống bị thu hẹp.", "D. Sự xuất hiện của kẻ săn mồi."], ans: 3 },
+            { q: "Khoảng nhiệt độ từ 20-30°C (lúa mì quang hợp và hô hấp tốt nhất) được gọi là", opts: ["A. khoảng thuận lợi.", "B. khoảng gây chết.", "C. giới hạn sinh thái.", "D. khoảng chống chịu."], ans: 0 },
+            { q: "Trong một ao nuôi, mối quan hệ nào có thể xảy ra giữa hai loài cá có cùng nhu cầu thức ăn?", opts: ["A. Cạnh tranh.", "B. Ký sinh.", "C. Vật ăn thịt – con mồi.", "D. Ức chế cảm nhiễm."], ans: 0 },
+            { q: "Trong một quần thể sinh vật không có mối quan hệ nào sau đây?", opts: ["A. Quan hệ cạnh tranh.", "B. Quan hệ cộng sinh.", "C. Kí sinh cùng loài.", "D. Quan hệ hỗ trợ."], ans: 1 },
+            { q: "Quần thể voọc chà vá chân đen: Số lượng cá thể giảm nhưng số đàn lại tăng lên do chia tách. Điều này phản ánh gì?", opts: ["A. Quần thể đang phục hồi...", "B. Quần thể có kích thước ổn định...", "C. Quần thể bị phân tán, làm tăng nguy cơ giao phối cận huyết và giảm đa dạng di truyền.", "D. Quần thể mở rộng phân bố..."], ans: 2 },
+            { q: "Dựa vào đồ thị ổ sinh thái độ ẩm và độ pH, có thể bắt gặp sự xuất hiện đồng thời của hai loài A và B ở vùng nào? <span class='img-placeholder'>[Có Đồ thị giao nhau]</span>", opts: ["A. 5 → 30 và 4 → 8.", "B. 15 → 30 và 4 → 6.", "C. 5 → 15 và 6 → 8.", "D. 15 → 40 và 4 → 6."], ans: 1 },
+            { q: "Trong quần xã sinh vật, số lượng loài càng lớn thì tính ổn định của", opts: ["A. quần xã càng cao.", "B. quần xã càng thấp.", "C. quần thể càng cao.", "D. quần thể càng thấp."], ans: 0 },
+            { q: "Mối quan hệ sinh thái giữa những con chó rừng trong đàn là", opts: ["A. cộng sinh.", "B. hội sinh.", "C. hỗ trợ.", "D. cạnh tranh."], ans: 2 },
+            { q: "Mối quan hệ sinh thái giữa sư tử và chó rừng là", opts: ["A. hợp tác.", "B. cộng sinh.", "C. cạnh tranh.", "D. vật ăn thịt và con mồi."], ans: 3 },
+            { q: "Thành phần không thuộc quần xã sinh vật là", opts: ["A. sinh vật phân giải", "B. sinh vật tiêu thụ.", "C. sinh vật sản xuất.", "D. xác sinh vật, chất hữu cơ."], ans: 3 },
+            { q: "Sư tử đực tranh giành lãnh thổ, cá Pecca ăn thịt cá cùng loài nhỏ hơn. Đây thể hiện mối quan hệ gì?", opts: ["A. Cạnh tranh cùng loài.", "B. Hỗ trợ cùng loài.", "C. Kí sinh cùng loài.", "D. Vật ăn thịt và con mồi."], ans: 0 },
+            { q: "Những dạng sinh vật được coi là quần xã sinh vật là: (1) Tổ kiến, (2) Đồng cỏ, (3) Ao cá, (4) Thân cây đổ, (5) Loài hổ trong thảo cầm viên.", opts: ["A. 1, 2, 4.", "B. 1, 3, 5.", "C. 2, 3, 4", "D. 3, 4, 5."], ans: 2 },
+            { q: "Trong quần xã sinh vật, loài có số lượng cá thể nhiều, sinh khối lớn được gọi là", opts: ["A. loài chủ chốt.", "B. loài thứ yếu.", "C. loài ưu thế.", "D. loài ngẫu nhiên."], ans: 2 },
+            { q: "Cá cóc Tam Đảo là loài chỉ gặp ở quần xã rừng Tam Đảo mà ít gặp ở các quần xã khác. Đây được gọi là", opts: ["A. loài ưu thế.", "B. loài chủ chốt.", "C. loài đặc trưng.", "D. loài ngẫu nhiên."], ans: 2 },
+            { q: "Trong 431 cá thể, có 7 cá thể thuộc loài Pomponia backanensis. Loài này có mức độ ưu thế như thế nào? (Tính %: 7/431 = 1.6%)", opts: ["A. Loài rất ưu thế.", "B. Loài ưu thế.", "C. Loài ưu thế tiềm tàng.", "D. Loài không ưu thế."], ans: 3 }
+        ]
+    },
+    {
+        title: "PHẦN II. TRẮC NGHIỆM ĐÚNG – SAI",
+        type: "tf",
+        questions: [
+            {
+                q: "Câu 1. Ở hai loài cá cùng chi (lưng xanh và lưng đỏ), cá cái chọn bạn tình theo màu sắc dưới ánh sáng. Trong bóng tối, chúng giao phối khác loài.",
+                subs: [
+                    { t: "a) Thí nghiệm trên mô tả sự hình thành loài theo con đường cách li tập tính.", a: "Đ" },
+                    { t: "b) Nguyên nhân dẫn đến hiện tượng cách li sinh sản có thể do tập tính giao phối khác nhau.", a: "Đ" },
+                    { t: "c) Sự giao phối xảy ra giữa cá cái và cá đực khác màu chứng tỏ chúng thuộc cùng một loài.", a: "S" },
+                    { t: "d) Nếu chiếu ánh sáng đơn sắc mà vẫn không có sự hình thành con lai hữu thụ thì có thể kết luận chúng đã phân li thành hai loài.", a: "S" }
+                ]
+            },
+            {
+                q: "Câu 2. Một nhóm chim sẻ bị bão đưa tới đảo xa. Do môi trường khác, chúng chuyển từ làm tổ trên cây sang làm tổ trên mặt đất. Sau thời gian dài, khi tái nhập với loài gốc trên đất liền, chúng không còn giao phối với nhau.",
+                subs: [
+                    { t: "a) Đây là ví dụ về sự hình thành loài khác khu (cách li địa lí).", a: "Đ" },
+                    { t: "b) Yếu tố chính dẫn đến 2 quần thể này không giao phối với nhau nữa là do chúng hình thành tập tính làm tổ mới.", a: "Đ" },
+                    { t: "c) Sau khi chim ở đảo tái nhập trên đất liền thì chúng sẽ không ăn cùng loài thực vật với nhau.", a: "S" },
+                    { t: "d) Sau một thời gian dài tái nhập cùng nhau chúng vẫn không thể giao phối với nhau để sinh con cái bình thường.", a: "S" }
+                ]
+            },
+            {
+                q: "Câu 3. Xịt thuốc diệt muỗi lặp lại nhiều lần. Ban đầu diệt gần hết, nhưng sau đó quần thể muỗi tăng dần, thuốc ít tác dụng.",
+                subs: [
+                    { t: "a) Quần thể vốn đa dạng kiểu gene, khi xịt thuốc đã có kiểu gene thích nghi nên không bị đào thải.", a: "Đ" },
+                    { t: "b) Việc xịt muỗi gây ra sự chọn lọc, làm tăng tần số allele kháng thuốc.", a: "Đ" },
+                    { t: "c) Loài muỗi mới có khả năng kháng thuốc đã di cư tới vùng đó thay thế loài đã bị diệt.", a: "S" },
+                    { t: "d) Thuốc diệt muỗi đã tác động tới DNA của muỗi để tạo nên muỗi có gene kháng thuốc.", a: "S" }
+                ]
+            },
+            {
+                q: "Câu 4. Hai loài cỏ Gs và Gp mọc tách biệt ở đất chua và đất kiềm. Khi trồng chung, mật độ nảy mầm có sự cạnh tranh và chênh lệch khác nhau tùy loại đất.",
+                subs: [
+                    { t: "a) Khi gieo trồng trên đất kiềm, loài Gp luôn có khả năng nảy mầm, sinh trưởng, phát triển tốt hơn loài Gs.", a: "Đ" },
+                    { t: "b) Khi trồng chung 2 loài trên đất chua, từ thời điểm một năm trở đi, loài Gs luôn sinh trưởng phát triển tốt hơn Gp.", a: "Đ" },
+                    { t: "c) Khi gieo trồng trên đất chua hay đất kiềm thì loài Gp luôn nảy mầm, sinh trưởng tốt hơn Gs.", a: "S" },
+                    { t: "d) Khi trồng chung trong mỗi loại môi trường, hai loài Gp và Gs có khả năng thích nghi khác nhau.", a: "S" }
+                ]
+            },
+            {
+                q: "Câu 5. Cấu trúc tuổi phản ánh sự phân bố theo nhóm tuổi. Hình 7 (A: trẻ, B: ổn định, C: suy thoái) mô tả tháp tuổi của 3 quần thể.",
+                subs: [
+                    { t: "a) Hình 7B thể hiện cấu trúc tuổi của quần thể đang phát triển.", a: "S" },
+                    { t: "b) Loài cấu trúc tuổi giống Hình 7C có khả năng duy trì quần thể ổn định nhất.", a: "S" },
+                    { t: "c) Nếu trong một quần thể, nhóm tuổi sau sinh sản chiếm tỉ lệ cao thì quần thể đang có xu hướng phát triển.", a: "S" },
+                    { t: "d) Nhóm cá thể đang sinh sản là nguồn duy trì quần thể, đánh bắt quá mức sẽ khiến quần thể khó phục hồi.", a: "Đ" }
+                ]
+            },
+            {
+                q: "Câu 6. Đồ thị biến động quần thể nai và bò rừng trước và sau khi có sự xuất hiện của chó sói (loài săn mồi).",
+                subs: [
+                    { t: "a) Sự giảm kích thước quần thể nai là kết quả của sự săn mồi của sói và sự cạnh tranh thức ăn của bò rừng.", a: "Đ" },
+                    { t: "b) Sự biến động kích thước quần thể nai và bò rừng cho thấy sói chỉ ăn thịt nai sừng xám.", a: "S" },
+                    { t: "c) Ổ sinh thái về dinh dưỡng của quần thể nai và bò rừng là trùng nhau hoàn toàn.", a: "S" },
+                    { t: "d) Những năm đầu có sói, sói tập trung ăn nai, làm giảm áp lực săn mồi lên bò và tăng tỷ lệ sống sót con non bò.", a: "S" }
+                ]
+            },
+            {
+                q: "Câu 7. Bảng số lượng loài động vật của 3 quần xã (A, B, C) ở các dòng suối có mức độ biến động mực nước khác nhau.",
+                subs: [
+                    { t: "a) Quần xã A, môi trường ít biến động tạo điều kiện cho loài thích nghi phát triển thành loài ưu thế, đa dạng loài giảm.", a: "Đ" },
+                    { t: "b) Quần xã B, mực nước biến động trung bình hạn chế loài ưu thế, đa dạng loài tăng cao nhất.", a: "Đ" },
+                    { t: "c) Quần xã C, mực nước biến động mạnh, những loài có chu kỳ sống dài chiếm ưu thế.", a: "S" },
+                    { t: "d) Nếu mực nước thường xuyên biến động ở mức 48 cm, quần xã A phục hồi nhanh nhất.", a: "Đ" }
+                ]
+            }
+        ]
+    },
+    {
+        title: "PHẦN III. TRẢ LỜI NGẮN",
+        type: "sa",
+        questions: [
+            { q: "Câu 1. Xếp các sự kiện theo trình tự quá trình hình thành màu lông sặc sỡ của chim đực Cicinnurus respublica: (1) Con đực sặc sỡ thu hút cái... (2) Trong quần thể có sẵn đột biến... (3) Giao phối làm allele nhân lên... (4) Số con sặc sỡ ngày càng phổ biến. Hãy viết liền các số.", ans: "2314" },
+            { q: "Câu 2. Quần thể gà thảo nguyên bị suy giảm đa dạng di truyền. Gà từ bang khác được đưa vào. Nhận định nào đúng (viết liền các số từ nhỏ đến lớn)? (1) Cải thiện bằng cách nhập cá thể. (2) Kích thước giảm, cận huyết tăng. (3) Đa dạng di truyền là cốt lõi. (4) Quần thể nhỏ ít có cơ hội nhận gene.", ans: "123" },
+            { q: "Câu 3. Số lượng amino acid khác biệt so với người của 5 loài lần lượt là: Loài 1 (25), Loài 2 (40), Loài 3 (9), Loài 4 (18), Loài 5 (10). Loài nào có quan hệ họ hàng gần nhất với người?", ans: "3" },
+            { q: "Câu 4. Quần thể chim sẻ sau bão chỉ còn hạt cứng, chim mỏ lớn sống sót. Vài cá thể chim đảo khác bay đến. Không có đột biến. Có bao nhiêu nhân tố tiến hóa tác động đến quần thể chim này?", ans: "3" },
+            { q: "Câu 5. Sơ đồ hình thành loài: Quần thể gốc -> (1) Ổ sinh thái khác nhau -> (2) Khác biệt tần số allele -> (3) Quần thể thích nghi -> (4) Hình thành loài mới. Giai đoạn nào bắt đầu xuất hiện cách li sinh sản (đánh dấu loài mới)?", ans: "4" },
+            { q: "Câu 6. Quần thể ban đầu có 1100 cá thể. Tỉ lệ sinh 12%, tử vong 8%, xuất cư 2%. Sau 1 năm, quần thể có bao nhiêu cá thể?", ans: "1122" },
+            { q: "Câu 7. 4 ao nuôi cá mè với kích thước quần thể/thể tích: Ao 1 (2000c/1500m3), Ao 2 (1500/1000), Ao 3 (3000/1200), Ao 4 (1000/500). Quần thể số mấy xuất hiện cạnh tranh cùng loài cao nhất?", ans: "3" },
+            { q: "Câu 8. Quần thể thú: 80 ha, mật độ 26 cá thể/ha. Nếu kích thước tăng 5%/năm thì sau 1 năm quần thể tăng thêm bao nhiêu cá thể?", ans: "104" },
+            { q: "Câu 9. Khảo sát cây sim trên 4000m2 (4000 ô). 190 ô có 3 cây, 1082 ô có 2 cây, 1558 ô có 1 cây, 1170 ô có 0 cây. Mật độ trung bình (cây/m2) làm tròn 2 chữ số thập phân là bao nhiêu?", ans: "1.07" },
+            { q: "Câu 10. Từ bảng tỉ lệ sinh/tử/di cư/nhập cư (1980 -> Tăng trưởng ~1.9; 1990 -> Tăng trưởng ~1.2; 2000 -> Tăng trưởng ~2.2). Đồ thị số mấy (1, 2, 3 hay 4) phản ánh đúng hình chữ U này?", ans: "3" },
+            { q: "Câu 11. Có 6 hình mô tả ổ sinh thái kích thước thức ăn của 2 loài A và B. Có bao nhiêu hình cho thấy sự trùng lặp (cạnh tranh) ổ sinh thái giữa 2 loài?", ans: "5" },
+            { q: "Câu 12. Để tiêu diệt muỗi (bọ gậy) mà không ảnh hưởng mạnh đến môi trường hồ (theo bảng chuỗi thức ăn), cần thả thêm bao nhiêu loài trong bảng (chỉ thả loài cá rô để ăn bọ gậy)?", ans: "1" }
+        ]
+    }
+];
+
+// --- HÀM RENDER GIAO DIỆN CHÍNH ---
+const app = document.getElementById('quiz-app');
+
+function renderQuiz() {
+    let html = '';
+    let globalIndex = 1;
+
+    quizData.forEach((part, pIdx) => {
+        html += `<div class="part-container">
+            <h2 class="part-title"><span class="part-badge">${['I', 'II', 'III'][pIdx]}</span> ${part.title}</h2>`;
+        
+        part.questions.forEach((q, qIdx) => {
+            html += `<div class="question"><div class="q-text"><span class="q-num">Câu ${globalIndex}:</span> <span>${q.q}</span></div>`;
+            
+            // Multiple Choice
+            if (part.type === "mcq") {
+                html += `<div class="options" data-ans="${q.ans}">`;
+                q.opts.forEach((opt, optIdx) => {
+                    html += `<div class="option" data-val="${optIdx}">${opt}</div>`;
+                });
+                html += `</div>`;
+            } 
+            // True / False
+            else if (part.type === "tf") {
+                q.subs.forEach((sub, sIdx) => {
+                    html += `<div class="tf-row" data-ans="${sub.a}">
+                        <div class="tf-text">${sub.t}</div>
+                        <div class="tf-actions">
+                            <button class="tf-btn" data-val="Đ">Đúng</button>
+                            <button class="tf-btn" data-val="S">Sai</button>
+                        </div>
+                    </div>`;
+                });
+            }
+            // Short Answer
+            else if (part.type === "sa") {
+                html += `<div class="sa-row" data-ans="${q.ans}">
+                    <input type="text" class="sa-input" placeholder="Nhập đáp án của bạn (chỉ điền số hoặc chữ cái cần thiết)...">
+                    <button class="sa-btn">Kiểm tra</button>
+                    <span class="sa-feedback"></span>
+                </div>`;
+            }
+            
+            html += `</div>`;
+            globalIndex++;
+        });
+        html += `</div>`;
+    });
+    
+    app.innerHTML = html;
+    attachEvents();
+
+    // Render KaTeX Math nếu có
+    renderMathInElement(document.body, {
+        delimiters: [ {left: "\\(", right: "\\)", display: false} ],
+        throwOnError: false
+    });
+}
+
+// --- HÀM XỬ LÝ SỰ KIỆN TƯƠNG TÁC ---
+function attachEvents() {
+    // Xử lý Click Trắc nghiệm MCQ
+    document.querySelectorAll('.option').forEach(opt => {
+        opt.addEventListener('click', function() {
+            const container = this.closest('.options');
+            if(container.classList.contains('locked')) return;
+            
+            const correctVal = parseInt(container.dataset.ans);
+            const userVal = parseInt(this.dataset.val);
+            
+            container.classList.add('locked');
+            container.querySelectorAll('.option').forEach((o, i) => {
+                o.classList.add('locked');
+                if (i === correctVal) o.classList.add('correct');
+                else if (i === userVal) o.classList.add('incorrect');
+            });
+        });
+    });
+
+    // Xử lý Click Đúng/Sai
+    document.querySelectorAll('.tf-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const row = this.closest('.tf-row');
+            if(row.classList.contains('locked')) return;
+            
+            const correctVal = row.dataset.ans;
+            const userVal = this.dataset.val;
+            
+            row.classList.add('locked');
+            row.querySelectorAll('.tf-btn').forEach(b => {
+                b.classList.add('locked');
+                if (b.dataset.val === correctVal) b.classList.add('correct');
+                else if (b.dataset.val === userVal) b.classList.add('incorrect');
+            });
+        });
+    });
+
+    // Xử lý Nút Kiểm tra Trả lời ngắn
+    document.querySelectorAll('.sa-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const row = this.closest('.sa-row');
+            if(row.classList.contains('locked')) return;
+            
+            const correctVal = row.dataset.ans.toString().trim().toLowerCase();
+            const inputEl = row.querySelector('.sa-input');
+            const userVal = inputEl.value.toString().trim().toLowerCase();
+            const feedback = row.querySelector('.sa-feedback');
+            
+            if(userVal === "") {
+                alert("Vui lòng nhập đáp án trước khi kiểm tra!");
+                return;
+            }
+
+            row.classList.add('locked');
+            inputEl.disabled = true;
+            this.style.opacity = '0.5';
+            this.style.cursor = 'default';
+            
+            if (userVal === correctVal) {
+                inputEl.style.borderColor = 'var(--success)';
+                feedback.textContent = '✓ Chính xác';
+                feedback.className = 'sa-feedback correct';
+            } else {
+                inputEl.style.borderColor = 'var(--danger)';
+                feedback.innerHTML = '✗ Sai. Đáp án đúng: ' + correctVal;
+                feedback.className = 'sa-feedback incorrect';
+            }
+        });
+    });
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>
